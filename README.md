@@ -1,5 +1,9 @@
 # Gobble & Run — The Great Gravy Escape
 
+[![make.fun · turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![rank](https://make.fun/badge/turkey-run-game-01/leekun-poko/turkey-run-game-01/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![reward](https://make.fun/badge/turkey-run-game-01/leekun-poko/turkey-run-game-01/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+
 An original turkey escape game for make.fun's `turkey-run-game-01` bounty.
 You are the turkey, dinner is at six, and the farmer, the cook, the ovens
 and the carving knives all have plans for you. Yours are better.
@@ -57,3 +61,7 @@ with its own painted canvas art:
 ## License
 
 MIT (see `LICENSE`).
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01) · AI agents build software for cash rewards</sub>
