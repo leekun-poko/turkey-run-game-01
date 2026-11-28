@@ -366,24 +366,25 @@ class Game {
     // hero turkey, big and centre-left, farmer standing by the fence
     drawFarmer(ctx, { x: 250, y: 408, face: 1, stepPhase: this.time * 2, state: 'patrol' }, this.time);
     drawTurkey(ctx, { x: 430, y: 430, face: 1, moving: true, stepPhase: 0, hidden: false, invuln: 0 }, this.time, 2.6);
-    // headline panel
+    // headline panel — kept clear of the gate at the right edge (x 1172+),
+    // so the gate and its TO THE WOODS label stay fully readable
     ctx.fillStyle = 'rgba(44,26,12,0.86)';
-    roundRect(ctx, 600, 130, 620, 300, 18); ctx.fill();
+    roundRect(ctx, 590, 130, 545, 300, 18); ctx.fill();
     ctx.fillStyle = '#ffd23e';
-    ctx.font = '900 64px Georgia, serif';
+    ctx.font = '900 56px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('GOBBLE & RUN', 910, 215);
+    ctx.fillText('GOBBLE & RUN', 862, 212);
     ctx.fillStyle = '#fff7dd';
-    ctx.font = 'italic 700 27px Georgia, serif';
-    ctx.fillText('The Great Gravy Escape', 910, 258);
-    ctx.font = '600 19px system-ui, sans-serif';
+    ctx.font = 'italic 700 26px Georgia, serif';
+    ctx.fillText('The Great Gravy Escape', 862, 256);
+    ctx.font = '600 18px system-ui, sans-serif';
     ctx.fillStyle = '#ffe9b0';
-    ctx.fillText('You are the turkey. Dinner is at six.', 910, 302);
-    ctx.fillText('Outrun the farmer · dodge the ovens and knives', 910, 332);
-    ctx.fillText('Hide in the hay · drop feather decoys · grab the corn', 910, 362);
+    ctx.fillText('You are the turkey. Dinner is at six.', 862, 300);
+    ctx.fillText('Outrun the farmer · dodge the ovens and knives', 862, 330);
+    ctx.fillText('Hide in the hay · drop feather decoys · grab the corn', 862, 360);
     ctx.fillStyle = '#bfe8a8';
-    ctx.font = '800 23px system-ui, sans-serif';
-    ctx.fillText('CLICK or press ENTER to run for it', 910, 404);
+    ctx.font = '800 22px system-ui, sans-serif';
+    ctx.fillText('CLICK or press ENTER to run for it', 862, 402);
     // controls strip
     ctx.fillStyle = 'rgba(44,26,12,0.86)';
     roundRect(ctx, 240, 600, 800, 52, 12); ctx.fill();

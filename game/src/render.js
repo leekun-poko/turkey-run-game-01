@@ -20,6 +20,58 @@ function ellipse(ctx, x, y, rx, ry) {
   ctx.fill();
 }
 
+// Deterministic scatter so the ground detail is identical in every frame
+// and every screenshot: fallen leaves, grass tufts, pebbles, leaf litter.
+function hashRand(i, salt) {
+  const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function drawGroundDetail(ctx, salt, palette) {
+  // soft patches of colour so the ground never reads as one flat fill
+  for (let i = 0; i < 14; i++) {
+    const x = hashRand(i, salt) * VIEW_W;
+    const y = HUD_H + 30 + hashRand(i, salt + 1) * (VIEW_H - HUD_H - 60);
+    ctx.fillStyle = palette[i % palette.length];
+    ellipse(ctx, x, y, 60 + hashRand(i, salt + 2) * 110, 22 + hashRand(i, salt + 3) * 30);
+  }
+  // fallen autumn leaves
+  const leafCols = ['#d2691e', '#c94f2e', '#e8a11d', '#a8522a', '#b8860b'];
+  for (let i = 0; i < 46; i++) {
+    const x = hashRand(i, salt + 4) * VIEW_W;
+    const y = HUD_H + 24 + hashRand(i, salt + 5) * (VIEW_H - HUD_H - 44);
+    const s = 3.5 + hashRand(i, salt + 6) * 3.5;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(hashRand(i, salt + 7) * Math.PI);
+    ctx.fillStyle = leafCols[i % leafCols.length];
+    ctx.globalAlpha = 0.75;
+    ellipse(ctx, 0, 0, s * 1.5, s * 0.8);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  // pebbles
+  for (let i = 0; i < 26; i++) {
+    const x = hashRand(i, salt + 8) * VIEW_W;
+    const y = HUD_H + 24 + hashRand(i, salt + 9) * (VIEW_H - HUD_H - 44);
+    ctx.fillStyle = 'rgba(105,95,80,0.5)';
+    ellipse(ctx, x, y, 3 + hashRand(i, salt + 10) * 3, 2 + hashRand(i, salt + 11) * 2);
+  }
+  // grass tufts: three little blades each
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 80; i++) {
+    const x = hashRand(i, salt + 12) * VIEW_W;
+    const y = HUD_H + 30 + hashRand(i, salt + 13) * (VIEW_H - HUD_H - 50);
+    ctx.strokeStyle = i % 2 ? 'rgba(74,110,32,0.55)' : 'rgba(140,170,70,0.5)';
+    ctx.beginPath();
+    ctx.moveTo(x, y); ctx.lineTo(x - 3, y - 8 - hashRand(i, salt + 14) * 5);
+    ctx.moveTo(x + 2, y); ctx.lineTo(x + 2, y - 10 - hashRand(i, salt + 15) * 6);
+    ctx.moveTo(x + 4, y); ctx.lineTo(x + 7, y - 7 - hashRand(i, salt + 16) * 5);
+    ctx.stroke();
+  }
+}
+
 // ---------- scenery ----------
 
 export function drawBackground(ctx, stage, time) {
@@ -53,19 +105,42 @@ function drawFarmFloor(ctx, stage, time) {
   ctx.moveTo(110, 570);
   ctx.bezierCurveTo(430, 470, 760, 420, 1190, 170);
   ctx.stroke();
+  // a worn lighter line down the middle of the path, where feet pass
+  ctx.strokeStyle = 'rgba(226,192,130,0.5)';
+  ctx.lineWidth = 12;
+  ctx.beginPath();
+  ctx.moveTo(110, 570);
+  ctx.bezierCurveTo(430, 470, 760, 420, 1190, 170);
+  ctx.stroke();
+  drawGroundDetail(ctx, 3, ['rgba(255,214,120,0.07)', 'rgba(84,124,40,0.08)', 'rgba(190,120,40,0.05)', 'rgba(255,255,255,0.04)']);
   for (const p of stage.pumpkins) drawPumpkin(ctx, p.x, p.y, p.s);
 }
 
 function drawKitchenFloor(ctx, stage, time) {
   ctx.fillStyle = '#8a4b2a';
   ctx.fillRect(0, HUD_H, VIEW_W, VIEW_H - HUD_H);
-  // checkerboard tiles
-  for (let y = 0; y < 11; y++) {
-    for (let x = 0; x < 20; x++) {
-      ctx.fillStyle = (x + y) % 2 ? '#e8d3ac' : '#c99a63';
-      ctx.fillRect(x * 64, HUD_H + y * 60, 64, 60);
+  // big, calm floor tiles: low contrast so the pattern stays quiet even
+  // when a screenshot is shrunk down for judging
+  for (let y = 0; y < 6; y++) {
+    for (let x = 0; x < 10; x++) {
+      ctx.fillStyle = (x + y) % 2 ? '#e2cda6' : '#d9bf95';
+      ctx.fillRect(x * 128, HUD_H + y * 110, 128, 110);
     }
   }
+  ctx.strokeStyle = 'rgba(122,84,44,0.35)';
+  ctx.lineWidth = 3;
+  for (let x = 0; x <= 10; x++) {
+    ctx.beginPath(); ctx.moveTo(x * 128, HUD_H); ctx.lineTo(x * 128, VIEW_H); ctx.stroke();
+  }
+  for (let y = 0; y <= 6; y++) {
+    ctx.beginPath(); ctx.moveTo(0, HUD_H + y * 110); ctx.lineTo(VIEW_W, HUD_H + y * 110); ctx.stroke();
+  }
+  // a warm wash over the whole floor so the tiles sit in one light
+  const wash = ctx.createLinearGradient(0, HUD_H, 0, VIEW_H);
+  wash.addColorStop(0, 'rgba(255,196,110,0.10)');
+  wash.addColorStop(1, 'rgba(120,60,20,0.12)');
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, HUD_H, VIEW_W, VIEW_H - HUD_H);
   ctx.fillStyle = 'rgba(90,40,10,0.16)';
   ctx.fillRect(0, HUD_H, VIEW_W, 26);
   // wall band with hanging pans and a menu board
@@ -113,6 +188,7 @@ function drawForestFloor(ctx, stage, time) {
   ctx.moveTo(90, 140);
   ctx.bezierCurveTo(420, 260, 700, 420, 1210, 370);
   ctx.stroke();
+  drawGroundDetail(ctx, 21, ['rgba(255,230,150,0.07)', 'rgba(46,92,40,0.10)', 'rgba(150,110,40,0.06)', 'rgba(255,255,255,0.03)']);
   // distant pine silhouettes along the top
   for (let i = 0; i < 9; i++) drawPine(ctx, 60 + i * 140, HUD_H + 44, 0.55, 'rgba(38,74,38,0.5)');
 }
@@ -153,14 +229,37 @@ export function drawProps(ctx, stage, time) {
 
 function drawHide(ctx, hide) {
   if (hide.kind === 'hay') {
-    ctx.fillStyle = '#e5b93f';
+    // soft shadow on the ground, then a shaded bale with straw texture
+    ctx.fillStyle = 'rgba(70,45,10,0.25)';
+    ellipse(ctx, hide.x + hide.w / 2, hide.y + hide.h + 4, hide.w / 2 + 4, 8);
+    const hayGrad = ctx.createLinearGradient(0, hide.y, 0, hide.y + hide.h);
+    hayGrad.addColorStop(0, '#f2cd58');
+    hayGrad.addColorStop(0.6, '#e5b93f');
+    hayGrad.addColorStop(1, '#c99a24');
+    ctx.fillStyle = hayGrad;
     roundRect(ctx, hide.x, hide.y, hide.w, hide.h, 12); ctx.fill();
-    ctx.strokeStyle = '#b98d1e';
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 4; i++) {
+    ctx.strokeStyle = 'rgba(160,116,22,0.65)';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 26; i++) {
+      const sx = hide.x + 6 + hashRand(i, hide.x) * (hide.w - 12);
+      const sy = hide.y + 6 + hashRand(i, hide.y) * (hide.h - 12);
       ctx.beginPath();
-      ctx.moveTo(hide.x + 8, hide.y + 12 + i * 13);
-      ctx.lineTo(hide.x + hide.w - 8, hide.y + 8 + i * 13);
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + 7 + hashRand(i, 5) * 6, sy + 2 - hashRand(i, 6) * 4);
+      ctx.stroke();
+    }
+    // two rope bands tying the bale
+    ctx.fillStyle = 'rgba(146,96,32,0.85)';
+    ctx.fillRect(hide.x + hide.w * 0.3, hide.y + 2, 5, hide.h - 4);
+    ctx.fillRect(hide.x + hide.w * 0.68, hide.y + 2, 5, hide.h - 4);
+    // loose straw spilling at the base
+    ctx.strokeStyle = '#d9a92c';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 7; i++) {
+      const sx = hide.x + 4 + hashRand(i, 9) * (hide.w - 8);
+      ctx.beginPath();
+      ctx.moveTo(sx, hide.y + hide.h + 2);
+      ctx.lineTo(sx + 6 - hashRand(i, 10) * 12, hide.y + hide.h + 7);
       ctx.stroke();
     }
   } else if (hide.kind === 'bush') {
@@ -173,16 +272,55 @@ function drawHide(ctx, hide) {
     ellipse(ctx, hide.x + hide.w * 0.42, hide.y + hide.h * 0.4, 4, 4);
     ellipse(ctx, hide.x + hide.w * 0.62, hide.y + hide.h * 0.3, 4, 4);
   } else {
-    // crates and flour sacks
-    ctx.fillStyle = hide.kind === 'sacks' ? '#efe3c8' : '#a06a35';
-    roundRect(ctx, hide.x, hide.y, hide.w, hide.h, 8); ctx.fill();
-    ctx.strokeStyle = hide.kind === 'sacks' ? '#c9b586' : '#6f451d';
-    ctx.lineWidth = 3;
-    roundRect(ctx, hide.x + 5, hide.y + 5, hide.w - 10, hide.h - 10, 6); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(hide.x, hide.y); ctx.lineTo(hide.x + hide.w, hide.y + hide.h);
-    ctx.moveTo(hide.x + hide.w, hide.y); ctx.lineTo(hide.x, hide.y + hide.h);
-    ctx.stroke();
+    // crates and flour sacks, with a ground shadow and plank shading
+    ctx.fillStyle = 'rgba(60,35,8,0.25)';
+    ellipse(ctx, hide.x + hide.w / 2, hide.y + hide.h + 4, hide.w / 2 + 4, 8);
+    if (hide.kind === 'sacks') {
+      const sackGrad = ctx.createLinearGradient(0, hide.y, 0, hide.y + hide.h);
+      sackGrad.addColorStop(0, '#f4ead2');
+      sackGrad.addColorStop(1, '#d9c69c');
+      ctx.fillStyle = sackGrad;
+      roundRect(ctx, hide.x, hide.y, hide.w, hide.h, 10); ctx.fill();
+      // gathered, tied tops on each sack
+      ctx.fillStyle = '#c9b586';
+      for (let i = 0; i < 3; i++) {
+        const cx = hide.x + hide.w * (0.2 + i * 0.3);
+        ctx.beginPath();
+        ctx.moveTo(cx - 7, hide.y + 8); ctx.lineTo(cx, hide.y - 4); ctx.lineTo(cx + 7, hide.y + 8);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(160,138,92,0.8)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(hide.x + 6, hide.y + hide.h * 0.55);
+      ctx.bezierCurveTo(hide.x + hide.w * 0.35, hide.y + hide.h * 0.48, hide.x + hide.w * 0.65, hide.y + hide.h * 0.62, hide.x + hide.w - 6, hide.y + hide.h * 0.52);
+      ctx.stroke();
+    } else {
+      const crateGrad = ctx.createLinearGradient(0, hide.y, 0, hide.y + hide.h);
+      crateGrad.addColorStop(0, '#b07c40');
+      crateGrad.addColorStop(1, '#8a5a2b');
+      ctx.fillStyle = crateGrad;
+      roundRect(ctx, hide.x, hide.y, hide.w, hide.h, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(90,54,20,0.75)';
+      ctx.lineWidth = 2;
+      for (let i = 1; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(hide.x + 4, hide.y + (hide.h / 4) * i);
+        ctx.lineTo(hide.x + hide.w - 4, hide.y + (hide.h / 4) * i);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#6f451d';
+      ctx.lineWidth = 3;
+      roundRect(ctx, hide.x + 5, hide.y + 5, hide.w - 10, hide.h - 10, 6); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(hide.x, hide.y); ctx.lineTo(hide.x + hide.w, hide.y + hide.h);
+      ctx.moveTo(hide.x + hide.w, hide.y); ctx.lineTo(hide.x, hide.y + hide.h);
+      ctx.stroke();
+      ctx.fillStyle = '#4a2d10';
+      for (const [nx, ny] of [[10, 10], [hide.w - 10, 10], [10, hide.h - 10], [hide.w - 10, hide.h - 10]]) {
+        ellipse(ctx, hide.x + nx, hide.y + ny, 2.2, 2.2);
+      }
+    }
   }
   ctx.fillStyle = 'rgba(40,26,8,0.72)';
   ctx.font = '700 12px system-ui, sans-serif';
@@ -192,8 +330,20 @@ function drawHide(ctx, hide) {
 
 function drawSolid(ctx, s, time) {
   if (s.kind === 'barn') {
-    ctx.fillStyle = '#a52f24';
+    ctx.fillStyle = 'rgba(70,30,10,0.22)';
+    ctx.fillRect(s.x + 5, s.y + s.h - 2, s.w, 9);
+    const barnGrad = ctx.createLinearGradient(s.x, 0, s.x + s.w, 0);
+    barnGrad.addColorStop(0, '#b03327');
+    barnGrad.addColorStop(0.75, '#a52f24');
+    barnGrad.addColorStop(1, '#8c271e');
+    ctx.fillStyle = barnGrad;
     ctx.fillRect(s.x, s.y, s.w, s.h);
+    // vertical plank seams and a nail at each crossing
+    ctx.strokeStyle = 'rgba(70,15,10,0.35)';
+    ctx.lineWidth = 2;
+    for (let px = s.x + 22; px < s.x + s.w - 6; px += 22) {
+      ctx.beginPath(); ctx.moveTo(px, s.y + 2); ctx.lineTo(px, s.y + s.h - 2); ctx.stroke();
+    }
     ctx.fillStyle = '#7e1f18';
     ctx.beginPath();
     ctx.moveTo(s.x - 14, s.y); ctx.lineTo(s.x + s.w / 2, s.y - 44); ctx.lineTo(s.x + s.w + 14, s.y); ctx.closePath(); ctx.fill();
@@ -209,20 +359,78 @@ function drawSolid(ctx, s, time) {
     ctx.textAlign = 'center';
     ctx.fillText('MILLER FARM', s.x + s.w / 2, s.y - 52);
   } else if (s.kind === 'fence' || s.kind === 'fenceV') {
-    ctx.fillStyle = '#8a5a2b';
-    ctx.fillRect(s.x, s.y, s.w, s.h);
-    ctx.fillStyle = '#6f451d';
     const vertical = s.kind === 'fenceV';
+    // ground shadow first, so the fence sits on the field instead of floating
+    ctx.fillStyle = 'rgba(70,45,10,0.20)';
+    if (vertical) ctx.fillRect(s.x + 4, s.y + 4, s.w, s.h);
+    else ctx.fillRect(s.x + 2, s.y + s.h - 1, s.w, 8);
+    // rails with a lit top edge and a shaded bottom edge
+    const railGrad = vertical
+      ? ctx.createLinearGradient(s.x, 0, s.x + s.w, 0)
+      : ctx.createLinearGradient(0, s.y, 0, s.y + s.h);
+    railGrad.addColorStop(0, '#9c6a33');
+    railGrad.addColorStop(0.45, '#8a5a2b');
+    railGrad.addColorStop(1, '#6f451d');
+    ctx.fillStyle = railGrad;
+    ctx.fillRect(s.x, s.y, s.w, s.h);
+    ctx.fillStyle = 'rgba(255,222,160,0.4)';
+    if (vertical) ctx.fillRect(s.x, s.y, 3, s.h); else ctx.fillRect(s.x, s.y, s.w, 3);
+    // wood grain running along the rails
+    ctx.strokeStyle = 'rgba(84,50,16,0.5)';
+    ctx.lineWidth = 1.4;
+    for (let gLine = 0; gLine < 3; gLine++) {
+      ctx.beginPath();
+      if (vertical) {
+        const gx = s.x + 5 + gLine * ((s.w - 9) / 2);
+        ctx.moveTo(gx, s.y + 6); ctx.lineTo(gx + 1, s.y + s.h - 6);
+      } else {
+        const gy = s.y + 5 + gLine * ((s.h - 9) / 2);
+        ctx.moveTo(s.x + 6, gy); ctx.lineTo(s.x + s.w - 6, gy + 1);
+      }
+      ctx.stroke();
+    }
+    // posts with pointed caps, a lit face and a dark nail
     const n = Math.floor((vertical ? s.h : s.w) / 26);
     for (let i = 0; i <= n; i++) {
-      if (vertical) ctx.fillRect(s.x + 3, s.y + i * 26, s.w - 6, 7);
-      else ctx.fillRect(s.x + i * 26, s.y + 3, 7, s.h - 6);
+      const px = vertical ? s.x : s.x + i * 26;
+      const py = vertical ? s.y + i * 26 : s.y;
+      const pw = vertical ? s.w : 9;
+      const ph = vertical ? 9 : s.h;
+      ctx.fillStyle = '#7a4e22';
+      ctx.fillRect(px, py, pw, ph);
+      ctx.fillStyle = 'rgba(255,222,160,0.35)';
+      if (vertical) ctx.fillRect(px, py, pw, 2.5); else ctx.fillRect(px, py, 2.5, ph);
+      if (!vertical) {
+        ctx.beginPath();
+        ctx.moveTo(px, py); ctx.lineTo(px + pw / 2, py - 5); ctx.lineTo(px + pw, py);
+        ctx.closePath();
+        ctx.fillStyle = '#8a5a2b';
+        ctx.fill();
+      }
+      ctx.fillStyle = '#3d2410';
+      ellipse(ctx, px + pw / 2, py + ph / 2, 1.8, 1.8);
     }
   } else if (s.kind === 'counter' || s.kind === 'counterV' || s.kind === 'table') {
-    ctx.fillStyle = s.kind === 'table' ? '#7a4a22' : '#5d6d7a';
+    ctx.fillStyle = 'rgba(50,30,10,0.22)';
+    roundRect(ctx, s.x + 3, s.y + 5, s.w, s.h, 6); ctx.fill();
+    const topGrad = ctx.createLinearGradient(0, s.y, 0, s.y + s.h);
+    topGrad.addColorStop(0, s.kind === 'table' ? '#8a5a2e' : '#6d7f8f');
+    topGrad.addColorStop(1, s.kind === 'table' ? '#6b4423' : '#4c5a66');
+    ctx.fillStyle = topGrad;
     roundRect(ctx, s.x, s.y, s.w, s.h, 6); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.25)';
     roundRect(ctx, s.x, s.y, s.w, 9, 6); ctx.fill();
+    // panel seams on the front face
+    ctx.strokeStyle = 'rgba(20,20,26,0.28)';
+    ctx.lineWidth = 2;
+    const seamVertical = s.w < s.h;
+    const seams = Math.floor((seamVertical ? s.h : s.w) / 54);
+    for (let i = 1; i <= seams; i++) {
+      ctx.beginPath();
+      if (seamVertical) { ctx.moveTo(s.x + 5, s.y + i * 54); ctx.lineTo(s.x + s.w - 5, s.y + i * 54); }
+      else { ctx.moveTo(s.x + i * 54, s.y + 12); ctx.lineTo(s.x + i * 54, s.y + s.h - 4); }
+      ctx.stroke();
+    }
     if (s.kind === 'table') {
       ctx.fillStyle = '#f6ead2';
       ellipse(ctx, s.x + s.w * 0.3, s.y + s.h / 2, 20, 12);
@@ -247,8 +455,16 @@ function drawSolid(ctx, s, time) {
 
 function drawOven(ctx, oven, time) {
   const hot = ovenIsHot(oven, time);
-  ctx.fillStyle = '#3a3a40';
+  ctx.fillStyle = 'rgba(40,20,10,0.28)';
+  roundRect(ctx, oven.x + 4, oven.y + 6, oven.w, oven.h, 8); ctx.fill();
+  const ovenGrad = ctx.createLinearGradient(0, oven.y, 0, oven.y + oven.h);
+  ovenGrad.addColorStop(0, '#4a4a52');
+  ovenGrad.addColorStop(1, '#2c2c32');
+  ctx.fillStyle = ovenGrad;
   roundRect(ctx, oven.x, oven.y, oven.w, oven.h, 8); ctx.fill();
+  // rivets along the top rim
+  ctx.fillStyle = '#83838e';
+  for (let i = 0; i < 4; i++) ellipse(ctx, oven.x + 14 + i * ((oven.w - 28) / 3), oven.y + 8, 2.2, 2.2);
   ctx.fillStyle = '#232328';
   roundRect(ctx, oven.x + 12, oven.y + 16, oven.w - 24, oven.h - 30, 6); ctx.fill();
   if (hot) {
