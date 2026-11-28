@@ -11,6 +11,7 @@ import { Input } from './input.js';
 import { SoundKit } from './audio.js';
 import {
   drawBackground, drawProps, drawTurkey, drawFarmer, drawCook, drawKnife, drawCorn, roundRect,
+  drawAtmosphere,
 } from './render.js';
 import { stageShot } from './shots.js';
 
@@ -243,6 +244,7 @@ class Game {
     }
     drawFarmer(ctx, this.farmer, this.time);
     drawTurkey(ctx, this.player, this.time);
+    drawAtmosphere(ctx, stage.sky === 'kitchen' ? 90 : 1120);
     if (this.player.hidden) {
       ctx.fillStyle = '#dff5c8';
       ctx.font = '800 15px system-ui, sans-serif';
@@ -363,13 +365,44 @@ class Game {
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     drawBackground(ctx, stage, this.time);
     drawProps(ctx, stage, this.time);
-    // hero turkey, big and centre-left, farmer standing by the fence
-    drawFarmer(ctx, { x: 250, y: 408, face: 1, stepPhase: this.time * 2, state: 'patrol' }, this.time);
-    drawTurkey(ctx, { x: 430, y: 430, face: 1, moving: true, stepPhase: 0, hidden: false, invuln: 0 }, this.time, 2.6);
+    // two small birds crossing the dawn sky, top left
+    ctx.strokeStyle = 'rgba(90,50,20,0.65)';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    for (const [bx, by, bs] of [[150, 34, 1], [196, 48, 0.75], [118, 52, 0.6]]) {
+      const flap = Math.sin(this.time * 6 + bx) * 3;
+      ctx.beginPath();
+      ctx.moveTo(bx - 9 * bs, by + flap * 0.4);
+      ctx.quadraticCurveTo(bx - 3 * bs, by - 4 * bs - flap * 0.3, bx, by);
+      ctx.quadraticCurveTo(bx + 3 * bs, by - 4 * bs - flap * 0.3, bx + 9 * bs, by + flap * 0.4);
+      ctx.stroke();
+    }
+    // the farmer, smaller and further away, so the depth reads at a glance
+    drawFarmer(ctx, { x: 208, y: 322, face: 1, stepPhase: this.time * 2, state: 'patrol', scale: 0.78 }, this.time);
+    // hero turkey, big and centre-left: the undisputed star of the cover
+    drawTurkey(ctx, { x: 415, y: 452, face: 1, moving: true, stepPhase: 0, hidden: false, invuln: 0 }, this.time, 3.3);
+    drawAtmosphere(ctx, 1120);
+    // drifting dust motes in the sunlight
+    for (let i = 0; i < 22; i++) {
+      const h1 = Math.abs(Math.sin(i * 57.3) * 24634.6) % 1;
+      const h2 = Math.abs(Math.sin(i * 91.7) * 9871.3) % 1;
+      const mx = (h1 * 1200 + Math.sin(this.time * 0.4 + i * 2.1) * 14 + 1280) % 1280;
+      const my = 90 + h2 * 480 + Math.sin(this.time * 0.6 + i) * 8;
+      ctx.fillStyle = `rgba(255,244,200,${0.25 + h2 * 0.3})`;
+      ctx.beginPath(); ctx.arc(mx, my, 1.4 + h1 * 1.6, 0, Math.PI * 2); ctx.fill();
+    }
     // headline panel — kept clear of the gate at the right edge (x 1172+),
     // so the gate and its TO THE WOODS label stay fully readable
-    ctx.fillStyle = 'rgba(44,26,12,0.86)';
+    ctx.fillStyle = 'rgba(30,17,7,0.35)';
+    roundRect(ctx, 596, 138, 545, 300, 18); ctx.fill();
+    ctx.fillStyle = 'rgba(44,26,12,0.88)';
     roundRect(ctx, 590, 130, 545, 300, 18); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,205,100,0.75)';
+    ctx.lineWidth = 2.6;
+    roundRect(ctx, 590, 130, 545, 300, 18); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,205,100,0.3)';
+    ctx.lineWidth = 1.4;
+    roundRect(ctx, 598, 138, 529, 284, 14); ctx.stroke();
     ctx.fillStyle = '#ffd23e';
     ctx.font = '900 56px Georgia, serif';
     ctx.textAlign = 'center';
@@ -401,6 +434,37 @@ class Game {
       ctx.restore();
     }
     ctx.globalAlpha = 1;
+    // foreground framing: a close fence post at the left edge and dark
+    // grass along the bottom, so the scene has a near layer too
+    ctx.fillStyle = 'rgba(40,22,6,0.28)';
+    ctx.fillRect(30, 486, 30, 234);
+    const postGrad = ctx.createLinearGradient(0, 0, 30, 0);
+    postGrad.addColorStop(0, '#5d3a16');
+    postGrad.addColorStop(0.5, '#7a4e22');
+    postGrad.addColorStop(1, '#4a2c0e');
+    ctx.fillStyle = postGrad;
+    ctx.fillRect(0, 470, 30, 250);
+    ctx.beginPath();
+    ctx.moveTo(0, 470); ctx.lineTo(15, 452); ctx.lineTo(30, 470); ctx.closePath();
+    ctx.fillStyle = '#6f451d';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(30,17,5,0.6)';
+    ctx.lineWidth = 2;
+    for (let gy = 510; gy < 710; gy += 46) {
+      ctx.beginPath(); ctx.moveTo(3, gy); ctx.lineTo(27, gy + 2); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(46,60,18,0.55)';
+    for (let i = 0; i < 46; i++) {
+      const h1 = Math.abs(Math.sin(i * 77.7) * 31337.1) % 1;
+      const gx = h1 * 1280;
+      const gh = 16 + (Math.abs(Math.sin(i * 31.3) * 17123.5) % 1) * 26;
+      ctx.beginPath();
+      ctx.moveTo(gx - 5, 720); ctx.lineTo(gx, 720 - gh); ctx.lineTo(gx + 5, 720);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(34,44,12,0.5)';
+    ctx.beginPath(); ctx.ellipse(60, 726, 150, 26, 0, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(1230, 728, 170, 30, 0, Math.PI, 0); ctx.fill();
     // controls strip
     ctx.fillStyle = 'rgba(44,26,12,0.86)';
     roundRect(ctx, 240, 600, 800, 52, 12); ctx.fill();
@@ -418,6 +482,7 @@ class Game {
     drawBackground(ctx, stage, this.time);
     drawProps(ctx, stage, this.time);
     drawTurkey(ctx, { x: 450, y: 420, face: 1, moving: true, stepPhase: 0, hidden: false, invuln: 0 }, this.time, 2.2);
+    drawAtmosphere(ctx, 1120);
     ctx.fillStyle = 'rgba(30,52,22,0.88)';
     roundRect(ctx, 660, 180, 470, 280, 18); ctx.fill();
     ctx.fillStyle = '#ffe27a';
@@ -452,6 +517,7 @@ class Game {
     ctx.fillRect(340, 344, 20, 12);
     drawTurkey(ctx, { x: 350, y: 500, face: 1, moving: false, stepPhase: 0, hidden: false, invuln: 0 }, this.time, 1.1);
     drawFarmer(ctx, { x: 545, y: 452, face: -1, stepPhase: 0, state: 'patrol' }, this.time);
+    drawAtmosphere(ctx, 90);
     ctx.fillStyle = 'rgba(60,20,10,0.88)';
     roundRect(ctx, 700, 180, 480, 280, 18); ctx.fill();
     ctx.fillStyle = '#ff9d7a';
