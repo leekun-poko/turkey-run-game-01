@@ -92,6 +92,31 @@ function drawFarmFloor(ctx, stage, time) {
   ellipse(ctx, 1120, 150, 90, 90);
   ctx.fillStyle = '#ffdf8e';
   ellipse(ctx, 1120, 150, 52, 52);
+  // depth behind the yard: soft hills, a distant tree line and a far
+  // fence running along the horizon
+  ctx.fillStyle = 'rgba(146,166,80,0.35)';
+  ellipse(ctx, 240, HUD_H + 26, 330, 42);
+  ellipse(ctx, 880, HUD_H + 18, 420, 50);
+  for (let i = 0; i < 12; i++) {
+    const tx = 420 + i * 72 + hashRand(i, 61) * 20;
+    const ts = 0.5 + hashRand(i, 62) * 0.35;
+    if (i % 3 === 2) {
+      ctx.fillStyle = 'rgba(84,124,52,0.5)';
+      ellipse(ctx, tx, HUD_H + 34, 26 * ts + 8, 20 * ts + 6);
+      ctx.fillStyle = 'rgba(70,50,20,0.5)';
+      ctx.fillRect(tx - 2, HUD_H + 40, 4, 12);
+    } else {
+      drawPine(ctx, tx, HUD_H + 52, ts, 'rgba(70,110,52,0.5)');
+    }
+  }
+  ctx.strokeStyle = 'rgba(122,84,44,0.5)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(400, HUD_H + 66); ctx.lineTo(1270, HUD_H + 58); ctx.stroke();
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 15; i++) {
+    const fx = 410 + i * 60;
+    ctx.beginPath(); ctx.moveTo(fx, HUD_H + 56); ctx.lineTo(fx, HUD_H + 70); ctx.stroke();
+  }
   // mowed stripes on the grass
   for (let i = 0; i < 8; i++) {
     ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(70,90,20,0.06)';
@@ -141,6 +166,44 @@ function drawKitchenFloor(ctx, stage, time) {
   wash.addColorStop(1, 'rgba(120,60,20,0.12)');
   ctx.fillStyle = wash;
   ctx.fillRect(0, HUD_H, VIEW_W, VIEW_H - HUD_H);
+  // wear and life on the floor: soft stains, scuff arcs and worn patches,
+  // kept faint so the calm tiles stay calm
+  for (let i = 0; i < 12; i++) {
+    const x = hashRand(i, 41) * VIEW_W;
+    const y = HUD_H + 70 + hashRand(i, 42) * (VIEW_H - HUD_H - 110);
+    ctx.fillStyle = i % 3 ? 'rgba(110,70,30,0.055)' : 'rgba(70,50,30,0.07)';
+    ellipse(ctx, x, y, 26 + hashRand(i, 43) * 44, 10 + hashRand(i, 44) * 14);
+  }
+  ctx.strokeStyle = 'rgba(90,60,30,0.16)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 9; i++) {
+    const x = hashRand(i, 45) * VIEW_W;
+    const y = HUD_H + 80 + hashRand(i, 46) * (VIEW_H - HUD_H - 120);
+    ctx.beginPath();
+    ctx.arc(x, y, 12 + hashRand(i, 47) * 16, hashRand(i, 48) * 3, hashRand(i, 48) * 3 + 1.6);
+    ctx.stroke();
+  }
+  // a worn woven rug in the middle of the room, under everything
+  ctx.fillStyle = 'rgba(60,30,10,0.20)';
+  roundRect(ctx, 434, 506, 420, 138, 10); ctx.fill();
+  ctx.fillStyle = '#9c3a2e';
+  roundRect(ctx, 430, 500, 420, 138, 10); ctx.fill();
+  ctx.fillStyle = '#b5502f';
+  roundRect(ctx, 446, 516, 388, 106, 8); ctx.fill();
+  ctx.strokeStyle = '#e8c98a';
+  ctx.lineWidth = 3;
+  roundRect(ctx, 446, 516, 388, 106, 8); ctx.stroke();
+  ctx.fillStyle = '#e8c98a';
+  for (let i = 0; i < 6; i++) {
+    const cx = 486 + i * 62;
+    ctx.save();
+    ctx.translate(cx, 569);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-8, -8, 16, 16);
+    ctx.restore();
+  }
+  ctx.fillStyle = 'rgba(255,230,180,0.13)';
+  ellipse(ctx, 640, 569, 130, 34);
   ctx.fillStyle = 'rgba(90,40,10,0.16)';
   ctx.fillRect(0, HUD_H, VIEW_W, 26);
   // wall band with hanging pans and a menu board
@@ -159,7 +222,64 @@ function drawKitchenFloor(ctx, stage, time) {
   ctx.font = '700 19px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText('TODAY: ROAST TURKEY — SOLD OUT?', 1030, HUD_H + 36);
+  // hanging utensils between the pans: ladles and spatulas on hooks
+  ctx.strokeStyle = '#c8ccd4';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 6; i++) {
+    const x = 195 + i * 90;
+    ctx.beginPath(); ctx.moveTo(x, HUD_H + 8); ctx.lineTo(x, HUD_H + 30); ctx.stroke();
+    if (i % 2) {
+      ctx.fillStyle = '#aeb4be';
+      ellipse(ctx, x, HUD_H + 38, 6, 8);
+    } else {
+      ctx.fillStyle = '#8f959f';
+      ctx.fillRect(x - 5, HUD_H + 30, 10, 13);
+    }
+  }
+  // a small window on the left wall with morning light coming in
+  ctx.fillStyle = '#f7d98a';
+  roundRect(ctx, 34, HUD_H + 8, 74, 42, 4); ctx.fill();
+  ctx.strokeStyle = '#4a2c14';
+  ctx.lineWidth = 4;
+  roundRect(ctx, 34, HUD_H + 8, 74, 42, 4); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(71, HUD_H + 8); ctx.lineTo(71, HUD_H + 50);
+  ctx.moveTo(34, HUD_H + 29); ctx.lineTo(108, HUD_H + 29);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,240,180,0.16)';
+  ctx.beginPath();
+  ctx.moveTo(40, HUD_H + 58); ctx.lineTo(102, HUD_H + 58);
+  ctx.lineTo(150, HUD_H + 120); ctx.lineTo(70, HUD_H + 120);
+  ctx.closePath(); ctx.fill();
+  // a shelf of jars between the pans and the menu board, herbs hanging below
+  ctx.fillStyle = '#4a2c14';
+  ctx.fillRect(618, HUD_H + 40, 236, 7);
+  const jarCols = ['#c94f2e', '#e8a11d', '#7a9a3a', '#a8522a', '#d9c69c', '#8c4a6b'];
+  for (let i = 0; i < 6; i++) {
+    const jx = 636 + i * 37;
+    const jh = 20 + hashRand(i, 51) * 8;
+    ctx.fillStyle = 'rgba(240,230,205,0.92)';
+    roundRect(ctx, jx, HUD_H + 40 - jh, 24, jh, 4); ctx.fill();
+    ctx.fillStyle = jarCols[i];
+    roundRect(ctx, jx + 3, HUD_H + 40 - jh + 8, 18, jh - 11, 3); ctx.fill();
+    ctx.fillStyle = '#6f451d';
+    ctx.fillRect(jx + 2, HUD_H + 40 - jh - 4, 20, 5);
+  }
+  for (let i = 0; i < 4; i++) {
+    const hx = 650 + i * 52;
+    ctx.strokeStyle = '#5d7a2a';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(hx, HUD_H + 47); ctx.lineTo(hx, HUD_H + 56); ctx.stroke();
+    ctx.fillStyle = i % 2 ? '#6d9a3f' : '#c9a227';
+    ellipse(ctx, hx, HUD_H + 63, 8, 9);
+    ellipse(ctx, hx - 5, HUD_H + 58, 5, 6);
+    ellipse(ctx, hx + 5, HUD_H + 58, 5, 6);
+  }
   for (const p of stage.pumpkins) drawPumpkin(ctx, p.x, p.y, p.s * 0.8);
+  // barrels and a spare crate filling the quiet corners (pure decoration)
+  drawBarrel(ctx, 44, 486, 1);
+  drawBarrel(ctx, 92, 512, 0.82);
+  drawBarrel(ctx, 1086, 636, 0.9);
 }
 
 function drawForestFloor(ctx, stage, time) {
@@ -191,6 +311,56 @@ function drawForestFloor(ctx, stage, time) {
   drawGroundDetail(ctx, 21, ['rgba(255,230,150,0.07)', 'rgba(46,92,40,0.10)', 'rgba(150,110,40,0.06)', 'rgba(255,255,255,0.03)']);
   // distant pine silhouettes along the top
   for (let i = 0; i < 9; i++) drawPine(ctx, 60 + i * 140, HUD_H + 44, 0.55, 'rgba(38,74,38,0.5)');
+  // broadleaf crowns mixed into the tree line so it is not all triangles
+  for (let i = 0; i < 6; i++) {
+    const tx = 120 + i * 205 + hashRand(i, 71) * 40;
+    ctx.fillStyle = 'rgba(52,96,44,0.55)';
+    ellipse(ctx, tx, HUD_H + 30, 30, 22);
+    ellipse(ctx, tx - 20, HUD_H + 40, 20, 15);
+    ellipse(ctx, tx + 21, HUD_H + 41, 19, 14);
+    ctx.fillStyle = 'rgba(90,60,30,0.55)';
+    ctx.fillRect(tx - 3, HUD_H + 44, 6, 14);
+  }
+  // layered bushes crowding both edges of the clearing
+  for (const side of [0, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const bx = side ? 1210 + hashRand(i, 72) * 50 : 12 + hashRand(i, 73) * 50;
+      const by = 190 + i * 82 + hashRand(i, 74) * 26;
+      const bs = 0.8 + hashRand(i, 75) * 0.5;
+      ctx.fillStyle = 'rgba(46,92,40,0.8)';
+      ellipse(ctx, bx, by, 34 * bs, 22 * bs);
+      ctx.fillStyle = 'rgba(84,140,64,0.8)';
+      ellipse(ctx, bx - 10 * bs, by - 8 * bs, 20 * bs, 13 * bs);
+      ctx.fillStyle = '#c94f6d';
+      ellipse(ctx, bx + 6 * bs, by - 4 * bs, 3.4, 3.4);
+      ellipse(ctx, bx - 14 * bs, by + 3 * bs, 3, 3);
+    }
+  }
+  // fern tufts and tiny mushrooms scattered through the grass
+  ctx.strokeStyle = 'rgba(52,110,48,0.75)';
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 22; i++) {
+    const fx = 90 + hashRand(i, 76) * 1100;
+    const fy = 150 + hashRand(i, 77) * 520;
+    for (let b = -2; b <= 2; b++) {
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.quadraticCurveTo(fx + b * 5, fy - 9, fx + b * 8, fy - 12 - Math.abs(b));
+      ctx.stroke();
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const mx = 120 + hashRand(i, 78) * 1040;
+    const my = 200 + hashRand(i, 79) * 470;
+    ctx.fillStyle = '#f2ede2';
+    ctx.fillRect(mx - 2, my, 4, 6);
+    ctx.fillStyle = '#c94f2e';
+    ctx.beginPath(); ctx.arc(mx, my, 7, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ellipse(ctx, mx - 3, my - 4, 1.4, 1.4);
+    ellipse(ctx, mx + 3, my - 5, 1.2, 1.2);
+  }
 }
 
 function drawPumpkin(ctx, x, y, s) {
@@ -201,6 +371,30 @@ function drawPumpkin(ctx, x, y, s) {
   ellipse(ctx, x + 8 * s, y, 8 * s, 12 * s);
   ctx.fillStyle = '#5d7a2a';
   ctx.fillRect(x - 2 * s, y - 16 * s, 4 * s, 6 * s);
+}
+
+export function drawBarrel(ctx, x, y, s) {
+  ctx.fillStyle = 'rgba(50,30,10,0.25)';
+  ellipse(ctx, x + 24 * s, y + 58 * s, 27 * s, 6 * s);
+  const grad = ctx.createLinearGradient(x, 0, x + 48 * s, 0);
+  grad.addColorStop(0, '#7a4e22');
+  grad.addColorStop(0.5, '#9c6a33');
+  grad.addColorStop(1, '#6f451d');
+  ctx.fillStyle = grad;
+  roundRect(ctx, x, y, 48 * s, 58 * s, 9 * s); ctx.fill();
+  ctx.strokeStyle = 'rgba(70,42,14,0.6)';
+  ctx.lineWidth = 1.6;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(x + i * 12 * s, y + 4 * s);
+    ctx.lineTo(x + i * 12 * s, y + 54 * s);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#3d3d44';
+  ctx.fillRect(x - 1, y + 10 * s, 50 * s, 5 * s);
+  ctx.fillRect(x - 1, y + 43 * s, 50 * s, 5 * s);
+  ctx.fillStyle = '#c9a06a';
+  ellipse(ctx, x + 24 * s, y + 2 * s, 20 * s, 5 * s);
 }
 
 function drawPine(ctx, x, y, s, color) {
@@ -358,6 +552,34 @@ function drawSolid(ctx, s, time) {
     ctx.font = '700 17px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText('MILLER FARM', s.x + s.w / 2, s.y - 52);
+    // life around the barn: a barrel and a stacked wood pile beside it
+    drawBarrel(ctx, s.x + s.w + 18, s.y + 62, 0.9);
+    for (let row = 0; row < 3; row++) {
+      const n = 3 - row;
+      for (let i = 0; i < n; i++) {
+        const lx = s.x + s.w + 84 + i * 34 + row * 16;
+        const ly = s.y + s.h - 16 - row * 21;
+        ctx.fillStyle = '#8a5a2b';
+        ellipse(ctx, lx, ly, 17, 10);
+        ctx.fillStyle = '#c9a06a';
+        ellipse(ctx, lx, ly, 11, 6.5);
+        ctx.strokeStyle = '#8a5a2b';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    // a leaning pitchfork against the barn wall
+    ctx.strokeStyle = '#6f451d';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(s.x + 26, s.y + s.h); ctx.lineTo(s.x + 44, s.y + 34); ctx.stroke();
+    ctx.strokeStyle = '#c8ccd4';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(44 + s.x - 6, s.y + 34); ctx.lineTo(44 + s.x + 8, s.y + 34);
+    ctx.moveTo(44 + s.x - 6, s.y + 34); ctx.lineTo(44 + s.x - 6, s.y + 24);
+    ctx.moveTo(44 + s.x + 1, s.y + 34); ctx.lineTo(44 + s.x + 1, s.y + 22);
+    ctx.moveTo(44 + s.x + 8, s.y + 34); ctx.lineTo(44 + s.x + 8, s.y + 24);
+    ctx.stroke();
   } else if (s.kind === 'fence' || s.kind === 'fenceV') {
     const vertical = s.kind === 'fenceV';
     // ground shadow first, so the fence sits on the field instead of floating
@@ -438,6 +660,54 @@ function drawSolid(ctx, s, time) {
       ctx.fillStyle = '#c94f2e';
       ellipse(ctx, s.x + s.w * 0.3, s.y + s.h / 2, 9, 6);
       ellipse(ctx, s.x + s.w * 0.68, s.y + s.h / 2, 9, 6);
+      // goblets and a little jug between the plates
+      ctx.fillStyle = '#d9b23c';
+      ellipse(ctx, s.x + s.w * 0.49, s.y + s.h / 2 - 4, 5, 7);
+      ctx.fillRect(s.x + s.w * 0.49 - 1, s.y + s.h / 2 + 3, 2, 7);
+      ctx.fillStyle = '#a8522a';
+      ellipse(ctx, s.x + s.w * 0.86, s.y + s.h / 2, 8, 10);
+      ctx.fillStyle = '#8c3f1e';
+      ellipse(ctx, s.x + s.w * 0.86, s.y + s.h / 2 - 9, 4, 3);
+    }
+    if (s.kind === 'counter') {
+      // things living on the worktop: a lidded pot, a stack of plates,
+      // a chopping board with a knife resting on it
+      const top = s.y;
+      ctx.fillStyle = 'rgba(40,20,5,0.25)';
+      ellipse(ctx, s.x + 36, top + 3, 24, 5);
+      ctx.fillStyle = '#565660';
+      roundRect(ctx, s.x + 14, top - 16, 44, 18, 5); ctx.fill();
+      ctx.fillStyle = '#83838e';
+      ellipse(ctx, s.x + 36, top - 16, 22, 6);
+      ctx.fillStyle = '#3d3d44';
+      ellipse(ctx, s.x + 36, top - 20, 4, 3);
+      ctx.fillStyle = '#f6ead2';
+      for (let i = 0; i < 3; i++) ellipse(ctx, s.x + s.w * 0.55, top - 2 - i * 4, 17, 5);
+      ctx.strokeStyle = '#c9b586';
+      ctx.lineWidth = 1.6;
+      ellipse(ctx, s.x + s.w * 0.55, top - 10, 17, 5);
+      ctx.fillStyle = '#c9a06a';
+      roundRect(ctx, s.x + s.w - 58, top - 10, 46, 12, 3); ctx.fill();
+      ctx.fillStyle = '#d7dbe2';
+      ctx.save();
+      ctx.translate(s.x + s.w - 35, top - 5);
+      ctx.rotate(-0.4);
+      ctx.fillRect(-13, -2, 20, 4);
+      ctx.fillStyle = '#5d3a1a';
+      ctx.fillRect(7, -2.5, 8, 5);
+      ctx.restore();
+    }
+    if (s.kind === 'counterV') {
+      // jars standing along the side of the tall counter
+      for (let i = 0; i < 3; i++) {
+        const jy = s.y + 34 + i * 58;
+        ctx.fillStyle = 'rgba(240,230,205,0.92)';
+        roundRect(ctx, s.x - 13, jy - 13, 20, 26, 4); ctx.fill();
+        ctx.fillStyle = ['#c94f2e', '#7a9a3a', '#e8a11d'][i];
+        roundRect(ctx, s.x - 10, jy - 4, 14, 14, 3); ctx.fill();
+        ctx.fillStyle = '#6f451d';
+        ctx.fillRect(s.x - 12, jy - 17, 18, 5);
+      }
     }
   } else if (s.kind === 'tree') {
     ctx.fillStyle = '#6b4423';

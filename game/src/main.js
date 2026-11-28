@@ -385,6 +385,22 @@ class Game {
     ctx.fillStyle = '#bfe8a8';
     ctx.font = '800 22px system-ui, sans-serif';
     ctx.fillText('CLICK or press ENTER to run for it', 862, 402);
+    // autumn leaves drifting down across the whole title scene
+    const leafCols = ['#d2691e', '#c94f2e', '#e8a11d', '#a8522a'];
+    for (let i = 0; i < 14; i++) {
+      const h1 = Math.abs(Math.sin(i * 127.1) * 43758.5453) % 1;
+      const h2 = Math.abs(Math.sin(i * 311.7) * 12543.2) % 1;
+      const lx = (h1 * 1240 + Math.sin(this.time * 0.9 + i * 1.7) * 22 + 1280) % 1280;
+      const ly = (h2 * 720 + this.time * (26 + h1 * 30)) % 740 - 10;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(this.time * (0.6 + h2) + i);
+      ctx.fillStyle = leafCols[i % leafCols.length];
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.ellipse(0, 0, 8, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
     // controls strip
     ctx.fillStyle = 'rgba(44,26,12,0.86)';
     roundRect(ctx, 240, 600, 800, 52, 12); ctx.fill();
